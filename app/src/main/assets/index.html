@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#100d1c">
+<title>NOVA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span>✦</span> NOVA</div>
+  <button class="icon-btn" onclick="showPage('appearance')">✧</button>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="orb">✦</div>
+    <h1>Добро пожаловать в NOVA</h1>
+    <p>Твой браузер. Твои правила.</p>
+  </div>
+  <div class="search">
+    <input id="query" placeholder="Поиск или адрес сайта">
+    <button onclick="search()">⌕</button>
+  </div>
+  <div class="quick">
+    <button onclick="openSite('https://google.com')">Google</button>
+    <button onclick="openSite('https://duckduckgo.com')">DuckDuckGo</button>
+    <button onclick="openSite('https://bing.com')">Bing</button>
+  </div>
+  <div class="panel assistant-card">
+    <div class="avatar" id="homeAvatar">❄</div>
+    <div class="grow">
+      <b id="homeName">Юки</b>
+      <p>Твоя помощница</p>
+    </div>
+    <button onclick="showPage('chat')">Открыть</button>
+  </div>
+</section>
+
+<section id="chat" class="page">
+  <h2>Помощница</h2>
+  <select id="assistantSelect" onchange="selectAssistant()"></select>
+  <div id="messages" class="messages">
+    <div class="bubble bot">Хмпф. Ну, что тебе нужно?</div>
+  </div>
+  <div class="chatbar">
+    <input id="message" placeholder="Напиши сообщение...">
+    <button onclick="sendMessage()">➤</button>
+  </div>
+  <p class="hint">Для общения требуется интернет и API-ключ DeepSeek.</p>
+</section>
+
+<section id="assistants" class="page">
+  <h2>Мои помощники</h2>
+  <div id="assistantList"></div>
+  <div class="panel">
+    <h3>Создать помощника</h3>
+    <input id="newName" placeholder="Имя">
+    <input id="newAvatar" placeholder="Эмодзи аватара" maxlength="4">
+    <textarea id="newStyle" placeholder="Опиши характер и манеру общения"></textarea>
+    <button class="wide" onclick="createAssistant()">Создать помощника</button>
+  </div>
+  <p class="hint">Юки остаётся стандартной помощницей.</p>
+</section>
+
+<section id="appearance" class="page">
+  <h2>Оформление NOVA</h2>
+  <div class="panel">
+    <h3>Тема</h3>
+    <select id="theme" onchange="applyAppearance()">
+      <option value="purple">Фиолетовая</option>
+      <option value="dark">Тёмная</option>
+      <option value="light">Светлая</option>
+      <option value="custom">Пользовательская</option>
+    </select>
+    <h3>Основной цвет</h3>
+    <input id="accent" type="color" value="#9b79ff" onchange="applyAppearance()">
+    <h3>Цвет фона</h3>
+    <input id="bgColor" type="color" value="#100d1c" onchange="applyAppearance()">
+    <h3>Цвет панелей</h3>
+    <input id="panelColor" type="color" value="#1b172b" onchange="applyAppearance()">
+    <h3>Прозрачность фона</h3>
+    <input id="opacity" type="range" min="30" max="100" value="100" oninput="applyAppearance()">
+    <h3>Скругление элементов</h3>
+    <input id="roundness" type="range" min="4" max="28" value="14" oninput="applyAppearance()">
+    <h3>Размер интерфейса</h3>
+    <input id="scale" type="range" min="85" max="115" value="100" oninput="applyAppearance()">
+  </div>
+  <div class="panel">
+    <h3>Собственные обои</h3>
+    <input id="wallpaper" type="file" accept="image/*" onchange="setWallpaper(event)">
+    <button class="wide" onclick="removeWallpaper()">Убрать обои</button>
+  </div>
+  <div class="panel">
+    <h3>Предпросмотр</h3>
+    <div class="preview">NOVA · Твой стиль</div>
+    <button class="wide" onclick="resetAppearance()">Сбросить оформление</button>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h2>Настройки</h2>
+  <div class="panel">
+    <h3>DeepSeek API</h3>
+    <input id="apiKey" type="password" placeholder="API-ключ">
+    <button class="wide" onclick="saveSettings()">Сохранить ключ</button>
+    <p class="hint">Ключ хранится локально на устройстве. Не публикуй его и не отправляй в GitHub.</p>
+  </div>
+  <div class="panel">
+    <h3>О приложении</h3>
+    <p>NOVA · версия 1.0</p>
+    <p class="hint">Online-приложение. Поиск и ИИ требуют подключения к интернету.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button onclick="showPage('home')">⌂<small>Главная</small></button>
+  <button onclick="showPage('chat')">✦<small>Юки</small></button>
+  <button onclick="showPage('assistants')">♙<small>Помощники</small></button>
+  <button onclick="showPage('appearance')">◈<small>Оформление</small></button>
+  <button onclick="showPage('settings')">⚙<small>Настройки</small></button>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>

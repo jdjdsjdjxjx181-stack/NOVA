@@ -1,0 +1,389 @@
+:root {
+  --bg:#100d1c;
+  --panel:#1b172b;
+  --panel2:#252039;
+  --accent:#9b79ff;
+  --text:#f4f0ff;
+  --muted:#aaa2bd;
+  --round:14px;
+  --scale:1;
+  --opacity:1;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  font-size:calc(15px * var(--scale));
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+}
+header {
+  height:60px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--panel);
+  border-bottom:1px solid #ffffff15;
+}
+.brand { font-size:21px;font-weight:800;letter-spacing:3px; }
+.brand span { color:var(--accent); }
+button,input,textarea,select { font:inherit; }
+button {
+  border:0;
+  border-radius:var(--round);
+  background:var(--panel2);
+  color:var(--text);
+  padding:12px 15px;
+}
+button:active { opacity:.7; }
+.icon-btn { font-size:20px; }
+main { padding:18px 16px 100px;max-width:680px;margin:auto; }
+.page { display:none; }
+.page.active { display:block; }
+.hero { text-align:center;padding:35px 5px 25px; }
+.orb {
+  width:76px;height:76px;border-radius:25px;
+  background:linear-gradient(140deg,var(--accent),#5235a5);
+  display:grid;place-items:center;margin:auto;font-size:38px;
+  box-shadow:0 0 35px #7652bb55;
+}
+h1 { font-size:24px;margin:20px 0 8px; }
+h2 { font-size:21px; }
+h3 { font-size:16px;margin-top:20px; }
+p { color:var(--muted);line-height:1.45; }
+.search {
+  display:flex;gap:8px;background:var(--panel);
+  padding:7px;border-radius:var(--round);
+}
+input,textarea,select {
+  width:100%;background:var(--panel2);color:var(--text);
+  border:1px solid #ffffff12;border-radius:var(--round);
+  padding:13px;margin:5px 0;outline:none;
+}
+input[type=color] { height:48px;padding:4px; }
+input[type=range] { accent-color:var(--accent); }
+.search input { border:0;margin:0;min-width:0; }
+.search button,.chatbar button { background:var(--accent);color:white; }
+.quick { display:flex;gap:8px;margin:14px 0 25px; }
+.quick button { flex:1;padding:12px 4px;font-size:12px; }
+.panel {
+  background:var(--panel);
+  border:1px solid #ffffff10;
+  border-radius:calc(var(--round) + 4px);
+  padding:16px;margin:14px 0;
+}
+.assistant-card { display:flex;align-items:center;gap:12px; }
+.avatar {
+  width:48px;height:48px;display:grid;place-items:center;
+  background:var(--panel2);border-radius:16px;font-size:25px;
+}
+.grow { flex:1; }
+.grow p { margin:5px 0; }
+.messages {
+  height:48vh;min-height:250px;overflow:auto;
+  display:flex;flex-direction:column;gap:12px;
+  padding:14px 0;
+}
+.bubble {
+  max-width:88%;padding:12px 14px;
+  border-radius:16px;line-height:1.45;white-space:pre-wrap;
+}
+.bot { background:var(--panel);align-self:flex-start; }
+.user { background:#5639a0;align-self:flex-end; }
+.chatbar { display:flex;gap:8px; }
+.chatbar input { min-width:0; }
+.chatbar button { min-width:48px; }
+.hint { font-size:12px; }
+.wide { width:100%;background:var(--accent);margin-top:10px; }
+.assistant-item {
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel);padding:12px;border-radius:var(--round);
+  margin:9px 0;
+}
+.assistant-item .grow { min-width:0; }
+.assistant-item button { padding:9px; }
+.preview {
+  border-radius:var(--round);padding:25px;text-align:center;
+  background:linear-gradient(130deg,var(--accent),var(--panel2));
+  font-size:20px;font-weight:bold;
+}
+nav {
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-around;gap:3px;
+  padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+  background:var(--panel);border-top:1px solid #ffffff18;
+}
+nav button {
+  flex:1;background:transparent;padding:5px 2px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:4px;font-size:19px;color:var(--accent);
+}
+nav small { font-size:10px;color:var(--muted); }
+</EOF>
+
+cat > app/src/main/assets/app.js <<'EOF'
+const $ = id => document.getElementById(id);
+const defaultAssistant = {
+  id:"yuki", name:"Юки", avatar:"❄",
+  style:"Язвительная, саркастичная, немного высокомерная, но без настоящей злобы. Любит сухие замечания и поддразнивание."
+};
+
+let assistants = JSON.parse(localStorage.getItem("nova-assistants") || "null") || [defaultAssistant];
+if (!assistants.some(a => a.id === "yuki")) assistants.unshift(defaultAssistant);
+
+let selectedId = localStorage.getItem("nova-selected") || "yuki";
+let pendingReply = false;
+
+function saveAssistants() {
+  localStorage.setItem("nova-assistants", JSON.stringify(assistants));
+  localStorage.setItem("nova-selected", selectedId);
+  renderAssistants();
+}
+
+function currentAssistant() {
+  return assistants.find(a => a.id === selectedId) || assistants[0];
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $(id).classList.add("active");
+  if (id === "assistants") renderAssistants();
+  if (id === "chat") updateAssistantSelect();
+}
+
+function search() {
+  const q = $("query").value.trim();
+  if (q) openSite(q);
+}
+
+function openSite(value) {
+  let url = value.trim();
+  if (!/^https?:\/\//i.test(url)) {
+    if (url.includes(".") && !url.includes(" ")) url = "https://" + url;
+    else url = "https://www.google.com/search?q=" + encodeURIComponent(url);
+  }
+  window.NOVA.openUrl(url);
+}
+
+function selectAssistant() {
+  selectedId = $("assistantSelect").value;
+  saveAssistants();
+  $("homeName").textContent = currentAssistant().name;
+  $("homeAvatar").textContent = currentAssistant().avatar;
+}
+
+function updateAssistantSelect() {
+  $("assistantSelect").innerHTML = assistants.map(a =>
+    `<option value="${a.id}">${escapeHtml(a.name)}</option>`
+  ).join("");
+  $("assistantSelect").value = selectedId;
+}
+
+function renderAssistants() {
+  $("assistantList").innerHTML = assistants.map(a => `
+    <div class="assistant-item">
+      <div class="avatar">${escapeHtml(a.avatar)}</div>
+      <div class="grow">
+        <b>${escapeHtml(a.name)}</b>
+        <p>${escapeHtml(a.style)}</p>
+      </div>
+      <button onclick="chooseAssistant('${a.id}')">Выбрать</button>
+      ${a.id !== "yuki" ? `<button onclick="deleteAssistant('${a.id}')">✕</button>` : ""}
+    </div>
+  `).join("");
+  updateAssistantSelect();
+  const active = currentAssistant();
+  $("homeName").textContent = active.name;
+  $("homeAvatar").textContent = active.avatar;
+}
+
+function chooseAssistant(id) {
+  selectedId = id;
+  saveAssistants();
+}
+
+function createAssistant() {
+  const name = $("newName").value.trim();
+  const avatar = $("newAvatar").value.trim() || "✦";
+  const style = $("newStyle").value.trim();
+  if (!name || !style) {
+    alert("Укажи имя и характер помощника.");
+    return;
+  }
+  const assistant = {id:"custom-" + Date.now(),name,avatar,style};
+  assistants.push(assistant);
+  selectedId = assistant.id;
+  $("newName").value = "";
+  $("newAvatar").value = "";
+  $("newStyle").value = "";
+  saveAssistants();
+}
+
+function deleteAssistant(id) {
+  if (id === "yuki") return;
+  assistants = assistants.filter(a => a.id !== id);
+  if (selectedId === id) selectedId = "yuki";
+  saveAssistants();
+}
+
+function addMessage(text, who) {
+  const div = document.createElement("div");
+  div.className = "bubble " + who;
+  div.textContent = text;
+  $("messages").appendChild(div);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+function sendMessage() {
+  const input = $("message");
+  const message = input.value.trim();
+  if (!message || pendingReply) return;
+  input.value = "";
+  addMessage(message, "user");
+  pendingReply = true;
+  const assistant = currentAssistant();
+  window.NOVA.askDeepSeek(message, assistant.name, assistant.style);
+}
+
+window.onAiReply = function(answer) {
+  addMessage(answer, "bot");
+  pendingReply = false;
+};
+
+function saveSettings() {
+  window.NOVA.saveApiKey($("apiKey").value);
+  $("apiKey").value = "";
+  alert("Ключ сохранён на устройстве.");
+}
+
+function applyAppearance() {
+  const theme = $("theme").value;
+  const presets = {
+    purple:{bg:"#100d1c",panel:"#1b172b",accent:"#9b79ff"},
+    dark:{bg:"#090b10",panel:"#171a22",accent:"#8b9bb4"},
+    light:{bg:"#e9e6f2",panel:"#ffffff",accent:"#7350ce"},
+    custom:{bg:$("bgColor").value,panel:$("panelColor").value,accent:$("accent").value}
+  };
+  const colors = presets[theme];
+  document.documentElement.style.setProperty("--bg",colors.bg);
+  document.documentElement.style.setProperty("--panel",colors.panel);
+  document.documentElement.style.setProperty("--panel2",theme === "light" ? "#eeebf5" : "#252039");
+  document.documentElement.style.setProperty("--accent",colors.accent);
+  document.documentElement.style.setProperty("--round",$("roundness").value + "px");
+  document.documentElement.style.setProperty("--scale",Number($("scale").value)/100);
+  document.documentElement.style.setProperty("--opacity",Number($("opacity").value)/100);
+  const settings = {
+    theme, accent:$("accent").value, bg:$("bgColor").value,
+    panel:$("panelColor").value, round:$("roundness").value,
+    scale:$("scale").value, opacity:$("opacity").value
+  };
+  localStorage.setItem("nova-appearance",JSON.stringify(settings));
+}
+
+function restoreAppearance() {
+  const s = JSON.parse(localStorage.getItem("nova-appearance") || "null");
+  if (s) {
+    $("theme").value=s.theme;
+    $("accent").value=s.accent;
+    $("bgColor").value=s.bg;
+    $("panelColor").value=s.panel;
+    $("roundness").value=s.round;
+    $("scale").value=s.scale;
+    $("opacity").value=s.opacity;
+  }
+  applyAppearance();
+  const wallpaper = localStorage.getItem("nova-wallpaper");
+  if (wallpaper) document.body.style.backgroundImage = `url("${wallpaper}")`;
+}
+
+function setWallpaper(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return alert("Выбери изображение.");
+  const reader = new FileReader();
+  reader.onload = () => {
+    localStorage.setItem("nova-wallpaper",reader.result);
+    document.body.style.backgroundImage = `url("${reader.result}")`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeWallpaper() {
+  localStorage.removeItem("nova-wallpaper");
+  document.body.style.backgroundImage = "";
+  $("wallpaper").value = "";
+}
+
+function resetAppearance() {
+  localStorage.removeItem("nova-appearance");
+  removeWallpaper();
+  $("theme").value="purple";
+  $("accent").value="#9b79ff";
+  $("bgColor").value="#100d1c";
+  $("panelColor").value="#1b172b";
+  $("roundness").value=14;
+  $("scale").value=100;
+  $("opacity").value=100;
+  applyAppearance();
+}
+
+function openSite(url) {
+  window.NOVA.openUrl(url);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+$("query").addEventListener("keydown",e => { if(e.key==="Enter") search(); });
+$("message").addEventListener("keydown",e => { if(e.key==="Enter") sendMessage(); });
+
+renderAssistants();
+restoreAppearance();
+</EOF>
+
+cat > .github/workflows/build-apk.yml <<'EOF'
+name: Build NOVA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
