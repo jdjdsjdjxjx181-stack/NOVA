@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         toolbar.addView(toolButton("⌂") { showHome() })
 
         addressBar = EditText(this).apply {
-            singleLine = true
+            maxLines = 1
             textSize = 13f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
