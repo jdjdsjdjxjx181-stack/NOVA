@@ -3,6 +3,8 @@
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="NOVA"
+        android:icon="@drawable/ic_nova"
+        android:roundIcon="@drawable/ic_nova"
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true">
         <activity
